@@ -28,7 +28,7 @@
 | `GET /api/gallery/{name}.png` | One finished image. |
 
 ### GET /api/health
-Response `200`: `{"ok": true, "api": 1, "version": "0.1.0"}`.
+Response `200`: `{"ok": true, "api": 1, "version": "0.1.2"}`.
 
 ### GET /api/device
 Response `200`: an object with `os`, `cpu`, `cores`, `threads`, `cpu_path` (`"avx2"` or `"sse41"`), `ram_usable_gib`, `ram_free_gib`, and when present `gpu` (`name`, `vram_total_gib`, `vram_free_gib`) and `disk` (`free_gib`, `ssd`, `bus`, `seq_read_gbs`). The answer is measured once per server run.

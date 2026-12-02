@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://rope-ai.vercel.app"><img src="docs/assets/hero.png" alt="Rope — big AI image models on everyday laptops. The website: a centred headline and the Rope app on a laptop, with a picture of a lighthouse made in 16 seconds." width="100%" /></a>
+<a href="https://rope-ai.vercel.app"><img src="docs/assets/hero.png" alt="Rope — pictures that develop on the laptop you own. The website: the headline, a download button, and four pictures Rope made, shown as instant prints captioned with their real times." width="100%" /></a>
 
 <h1>Rope</h1>
 
@@ -14,7 +14,7 @@ Offline. Free. No account. No graphics card needed.</p>
 </p>
 
 <p>
-<img alt="Version" src="https://img.shields.io/badge/version-0.1.0-a78bfa">
+<img alt="Version" src="https://img.shields.io/badge/version-0.1.2-a78bfa">
 <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-34d399">
 <img alt="Engine" src="https://img.shields.io/badge/engine-Rust%20%2B%20C%20%2B%20CUDA-f472b6">
 <img alt="Offline" src="https://img.shields.io/badge/runs-offline-22d3ee">
@@ -26,9 +26,9 @@ Offline. Free. No account. No graphics card needed.</p>
 
 ## Watch the 1-minute film
 
-<a href="https://rope-ai.vercel.app/#demo"><img src="docs/assets/demo-play.png" alt="Play the 1-minute Rope film" width="100%" /></a>
+<a href="https://rope-ai.vercel.app/#film"><img src="docs/assets/demo-play.png" alt="Play the 1-minute Rope film" width="100%" /></a>
 
-Rope on a 2021 laptop, nothing sped up: the plan before the run, a picture forming step by step, the plan for other laptops, and a big model file of your own. Narrated, with captions. [Watch it on the website](https://rope-ai.vercel.app/#demo) or [download the MP4](site/public/demo.mp4) (6 MB).
+Rope on a 2021 laptop, nothing sped up: the plan before the run, a picture forming step by step, the plan for other laptops, and a big model file of your own. Narrated, with captions. [Watch it on the website](https://rope-ai.vercel.app/#film) or [download the MP4](site/public/demo.mp4) (6 MB).
 
 ## Made on one ordinary laptop
 
@@ -107,13 +107,13 @@ Rope runs four families: **Stable Diffusion 1.x**, **Stable Diffusion 2.x** (SD-
 
 Each model has its own licence, shown in the app. Read it before you use the pictures.
 
-## Status — v0.1.0
+## Status — v0.1.2
 
 | Built and tested | Works, with limits | Roadmap |
 |---|---|---|
 | SD 1.5, SD 2.x / SD-Turbo, SDXL / SDXL-Turbo, FLUX.1-schnell | 13 of 17 catalog models checked from the header, not run yet | Video models (Wan 2.x) |
 | CPU (AVX2, SSE4.1) and NVIDIA CUDA | GPU time estimates 30–40% optimistic on RTX 30-series laptops | Text models (LLMs) |
-| Planner: model, size, steps, decoder, memory, time | Linux: command-line test program, processor only | macOS (Apple silicon) |
+| Planner: model, size, steps, decoder, memory, time | Linux: command-line program; the NVIDIA build is from source, tested on one laptop | macOS (Apple silicon) |
 | Live preview, pause, prompt change | Installer not code-signed | Code-signed installer |
 | LoRA, 4× upscaler, your own model files | Models download from the installer or CLI, not the app | Download button in the app |
 | Browser app, HTTP API, C library, Windows installer | | ControlNet |

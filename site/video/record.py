@@ -14,11 +14,11 @@ ONLY = sys.argv[1:]                                     # scene names to record 
 want = lambda n: not ONLY or n in ONLY
 cuts = json.load(open(os.path.join(OUT, "cuts.json"))) if ONLY else {}
 
-def scene(p, name):
+def scene(p, name, scheme="dark"):   # the app is dark; the website scenes use the site's daylight table
     d = os.path.join(OUT, "rec_" + name)
     shutil.rmtree(d, ignore_errors=True)
     ctx = p.chromium.launch(channel="msedge", headless=False, args=["--window-size=1920,1080", "--hide-scrollbars"]).new_context(
-        viewport=VP, record_video_dir=d, record_video_size=VP, color_scheme="dark")
+        viewport=VP, record_video_dir=d, record_video_size=VP, color_scheme=scheme)
     return ctx, d, time.time()
 
 def finish(ctx, d, name, starts):
@@ -28,20 +28,27 @@ def finish(ctx, d, name, starts):
     shutil.move(vid, os.path.join(OUT, f"clip_{name}.webm")); shutil.rmtree(d, ignore_errors=True)
     cuts[name] = starts
 
+def big(pg):                                            # the site at ~1440 px wide, so text reads in a 1080p film
+    pg.evaluate("document.documentElement.style.zoom = '1.33'")
+
 def glide(pg, y, ms=1600):
     pg.evaluate(f"""new Promise(r => {{ const s = scrollY, t0 = performance.now();
       const f = t => {{ const k = Math.min(1, (t - t0) / {ms}); const e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
         scrollTo(0, s + ({y} - s) * e); k < 1 ? requestAnimationFrame(f) : r(); }}; requestAnimationFrame(f); }})""")
 
 with sync_playwright() as p:
-    # 1. hero: the headline, then a slow glide down to the app on the laptop
+    # 1. hero: the headline and the print stack; the top print develops from haze, then a click brings the
+    #    lighthouse to the top and it develops ("developing… 16 s"), the way a picture forms in Rope
   if want("hero"):
-    ctx, d, t0 = scene(p, "hero"); pg = ctx.new_page()
-    pg.goto(SITE + "/", wait_until="networkidle"); pg.wait_for_timeout(2400)
+    ctx, d, t0 = scene(p, "hero", "light"); pg = ctx.new_page()
+    pg.goto(SITE + "/", wait_until="networkidle"); big(pg)
+    pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(3800)
     s = time.time() - t0
-    pg.wait_for_timeout(3000)
-    y = pg.evaluate("document.querySelector('.device').getBoundingClientRect().top + scrollY - 90")
-    glide(pg, y, 3800)
+    for alt, hold in [("red fox", 3600), ("lighthouse", 0)]:            # each click: the print comes to the top and develops
+        b = pg.query_selector(f".stack button.print:has(img[alt*='{alt}'])").bounding_box()
+        pg.mouse.move(b["x"] + b["width"] * 0.5, b["y"] + b["height"] * 0.45, steps=18); pg.wait_for_timeout(200)
+        pg.mouse.click(b["x"] + b["width"] * 0.5, b["y"] + b["height"] * 0.45)
+        pg.mouse.move(VP["width"] - 40, VP["height"] - 40, steps=12); pg.wait_for_timeout(hold)
     pg.wait_for_timeout(int(max(0.5, D["hero"] + 1.6 - (time.time() - t0 - s)) * 1000))
     finish(ctx, d, "hero", {"hero": [s, D["hero"] + 1.4]})
 
@@ -65,8 +72,8 @@ with sync_playwright() as p:
 
     # 4. laptops: the planner on the site, switching laptops
   if want("laptops"):
-    ctx, d, t0 = scene(p, "laptops"); pg = ctx.new_page()
-    pg.goto(SITE + "/", wait_until="networkidle"); pg.wait_for_timeout(800)
+    ctx, d, t0 = scene(p, "laptops", "light"); pg = ctx.new_page()
+    pg.goto(SITE + "/", wait_until="networkidle"); big(pg); pg.wait_for_timeout(800)
     y = pg.evaluate("document.getElementById('planner').getBoundingClientRect().top + scrollY - 70")
     pg.evaluate(f"scrollTo(0, {y} - 900)"); pg.wait_for_timeout(1500)
     s = time.time() - t0
@@ -93,8 +100,8 @@ with sync_playwright() as p:
 
     # 6. end: the final call to action
   if want("end"):
-    ctx, d, t0 = scene(p, "end"); pg = ctx.new_page()
-    pg.goto(SITE + "/", wait_until="networkidle"); pg.wait_for_timeout(600)
+    ctx, d, t0 = scene(p, "end", "light"); pg = ctx.new_page()
+    pg.goto(SITE + "/", wait_until="networkidle"); big(pg); pg.wait_for_timeout(600)
     y = pg.evaluate("document.querySelector('.final').getBoundingClientRect().top + scrollY - 140")
     pg.evaluate(f"scrollTo(0, {y} - 700)"); pg.wait_for_timeout(1500)
     s = time.time() - t0

@@ -24,8 +24,8 @@ def check(ok, what):
     print(("PASS " if ok else "FAIL ") + what)
     if not ok: fails.append(what)
 
-def call(path, body=None, origin=None):
-    h = {"Content-Type": "application/json"}
+def call(path, body=None, origin=None, extra=None):
+    h = {"Content-Type": "application/json", **(extra or {})}
     if origin: h["Origin"] = origin
     req = urllib.request.Request(URL + path, data=None if body is None else json.dumps(body).encode(), headers=h)
     try:
@@ -85,6 +85,20 @@ def main():
         # 5. Origin rule and remove
         st, _ = call("/api/mine", {"path": xl}, origin="http://evil.example")
         check(st == 403, f"5. another web page cannot add a path ({st})")
+        # security regressions (audit 2026-12-02)
+        st, _ = call("/api/mine", {"path": r"\\some-host\share\x.safetensors"})
+        check(st == 400, f"S1. a network (UNC) path is refused ({st})")
+        st, _ = call("/api/mine", extra={"Sec-Fetch-Site": "cross-site"})
+        check(st == 403, f"S2. a cross-site GET is refused ({st})")
+        st, j = call("/api/jobs", {"model": tid, "prompt": "--allow-suspicious", "quality": "fast", "size": 256, "seed": 2})
+        done = None
+        if st == 202:
+            with urllib.request.urlopen(f"{URL}/api/jobs/{j['id']}/events", timeout=900) as r:
+                for line in r:
+                    if line.startswith(b"data: "):
+                        ev = json.loads(line[6:])
+                        if ev["type"] in ("done", "error"): done = ev; break
+        check(bool(done and done["type"] == "done"), f"S3. a prompt that looks like a flag is plain text: the job makes a picture ({(done or {}).get('type')})")
         st, _ = call("/api/mine/remove", {"id": tid})
         st2, lst = call("/api/mine")
         check(st == 200 and all(x["id"] != tid for x in lst["models"]) and os.path.exists(turbo), "5. remove takes it off the list; the file stays")

@@ -188,6 +188,11 @@ pub fn gpu_plan(gpu: std::collections::HashSet<String>, resident: std::collectio
     *GPU_PLAN.lock().unwrap() = Some((gpu, resident));
 }
 
+/// The plan's VRAM manager budget in GiB (placement::Placement::vram_manager_gib); 0 = none set.
+static PLAN_VRAM_GIB: std::sync::Mutex<f64> = std::sync::Mutex::new(0.0);
+/// Cap the VRAM manager at the plan's share, so the device activations allocated outside it still fit (Laptop 13).
+pub fn gpu_budget(gib: f64) { *PLAN_VRAM_GIB.lock().unwrap() = gib; }
+
 /// Add a weight file's tensors to the GPU dispatch tables according to the plan (no plan: nothing happens).
 pub fn gpu_register(tensors: &[(String, usize, usize)]) {
     let g = GPU_PLAN.lock().unwrap();
@@ -396,6 +401,10 @@ mod cuda {
             let free = unsafe { rope_cuda_free_bytes() } as f64 / GIB;
             let gib = std::env::var("ROPE_GPU_VRAM_GIB").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(free - GPU_RESERVE);
             let commit = commit_avail_gib() - COMMIT_MARGIN;
+            // was: self.budget = (gib.min(free - GPU_RESERVE).min(commit).max(0.0) * GIB) as usize;
+            //      (Laptop 13, Linux: the manager filled free - 0.4 GiB and the activations then failed cudaMalloc)
+            let plan = *super::PLAN_VRAM_GIB.lock().unwrap();
+            let gib = if plan > 0.0 { gib.min(plan) } else { gib };
             self.budget = (gib.min(free - GPU_RESERVE).min(commit).max(0.0) * GIB) as usize;
             self.stats.budget = self.budget;
         }
@@ -871,7 +880,8 @@ pub fn conv2d(inp: &[f32], c: usize, h: usize, w: usize, wt: &[u8], wtype: u32, 
     let (ho, wo) = ((h + 2 * pad - kh) / stride + 1, (w + 2 * pad - kw) / stride + 1);
     let ck = c * kh * kw;
     assert!(wtype_supported(wtype) && ck as u64 % wtype_block(wtype) == 0, "conv2d: bad weight type");
-    assert!(inp.len() >= c * h * w && wt.len() >= o * row_bytes(wtype, ck as u64) && bias.is_none_or(|b| b.len() >= o), "conv2d: buffer too small");
+    let need = |a: usize, b: usize| a.checked_mul(b).expect("size overflow");
+    assert!(inp.len() >= need(need(c, h), w) && wt.len() >= need(o, row_bytes(wtype, ck as u64)) && bias.is_none_or(|b| b.len() >= o), "conv2d: buffer too small");
     out.resize(o * ho * wo, 0.0);
     if account("conv2d", Some(wt.as_ptr()), 2.0 * (o * ho * wo) as f64 * ck as f64) { return (ho, wo); }
     let t0 = std::time::Instant::now();
@@ -895,7 +905,8 @@ pub fn conv2d(inp: &[f32], c: usize, h: usize, w: usize, wt: &[u8], wtype: u32, 
 /// y[m,n] = x[m,k] . W[n,k]^T, W given as raw rows in GGUF type `wtype`.
 pub fn matmul(x: &[f32], m: usize, k: usize, w: &[u8], wtype: u32, n: usize, y: &mut [f32]) {
     assert!(wtype_supported(wtype) && k as u64 % wtype_block(wtype) == 0, "matmul: bad weight type / K");
-    assert!(x.len() >= m * k && y.len() >= m * n && w.len() >= n * row_bytes(wtype, k as u64), "matmul: buffer too small");
+    let need = |a: usize, b: usize| a.checked_mul(b).expect("size overflow");
+    assert!(x.len() >= need(m, k) && y.len() >= need(m, n) && w.len() >= need(n, row_bytes(wtype, k as u64)), "matmul: buffer too small");
     let gpu = m >= 4 && on_gpu(w.as_ptr());
     LAST_ON_GPU.store(gpu, std::sync::atomic::Ordering::Relaxed);
     let kind = if gpu { "matmul_gpu" } else if m < 4 { "gemv" } else { "matmul" };   // few-row calls are memory bound

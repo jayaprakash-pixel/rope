@@ -25,8 +25,8 @@ function Docs() {
           {TOC.map(([id, t]) => <a key={id} href={`#${id}`} className={on === id ? 'on' : ''}>{t}</a>)}
         </nav>
         <article className="doc">
-          <div className="kicker">Documentation · v{VERSION}</div>
-          <h1>Using <span className="grad-text">Rope</span></h1>
+          <h1>Using Rope</h1>
+          <p className="meta">Documentation for Rope {VERSION}</p>
           <p>Rope makes AI pictures on your own laptop. It measures the laptop first, then plans every picture so it fits: the model, the picture size, the number of steps, the decoder — and the time it will take. This page explains how to install and use it.</p>
 
           <h2 id="install">Install</h2>

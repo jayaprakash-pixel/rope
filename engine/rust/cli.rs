@@ -171,7 +171,9 @@ fn image_auto(args: &[String]) -> Result<(), String> {
             };
             (spec, Some(mp))
         }
-        None => (models.iter().find(|m| m.kind == "image" && m.supported).ok_or("no image model runs in rope yet")?.clone(), None),
+        // was: None => (models.iter().find(|m| m.kind == "image" && m.supported).ok_or("no image model runs in rope yet")?.clone(), None),
+        //      (`rope image --model-id dreamshaper-8` silently ran sd-turbo: --model-id was ignored; found on Laptop 13, test 9)
+        None => (catalog_model(&models, get("--model-id").as_deref())?, None),
     };
 
     // 2. Plan this model for this device, then make the companion files (and catalog model file) present and verified.
@@ -201,6 +203,7 @@ fn image_auto(args: &[String]) -> Result<(), String> {
         (estimate, decode_est) = (g.total + p.estimate.upscale, g.decode);
         eprintln!("  placement: {} blocks on the GPU ({} resident, {} streamed), VRAM {:.2} of {:.2} GiB; ~{:.0} s estimated with the GPU",
                   g.gpu.len(), g.resident.len(), g.gpu.len() - g.resident.len(), g.pl.vram_used_gib, g.pl.vram_budget_gib, estimate);
+        ffi::gpu_budget(g.pl.vram_manager_gib);
         ffi::gpu_plan(g.gpu, g.resident);
     }
 
@@ -940,7 +943,17 @@ fn verify_cmd(args: &[String]) -> Result<(), String> {
     if bad > 0 { Err(format!("{bad} file(s) failed verification")) } else { Ok(()) }
 }
 
-/// rope get [--quality q] [--models-dir D] [--catalog C] [device overrides]: fetch + verify exactly the files the plan needs.
+/// The catalog model that `--model-id` names, else the first supported image model (the behaviour before --model-id).
+/// An unknown or unsupported id is an error, never a silent fallback to another model.
+fn catalog_model(models: &[planner::ModelSpec], id: Option<&str>) -> Result<planner::ModelSpec, String> {
+    match id {
+        Some(id) => models.iter().find(|m| m.id == id && m.supported).cloned()
+            .ok_or_else(|| format!("no supported catalog model {id} (rope suggest lists them)")),
+        None => models.iter().find(|m| m.kind == "image" && m.supported).cloned().ok_or_else(|| "no image model runs in rope yet".into()),
+    }
+}
+
+/// rope get [--model-id ID] [--quality q] [--models-dir D] [--catalog C] [device overrides]: fetch + verify exactly the files the plan needs.
 fn get_cmd(args: &[String]) -> Result<(), String> {
     let get = |k: &str| args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).cloned();
     let models_dir = get("--models-dir").unwrap_or_else(|| "models".into());
@@ -948,8 +961,14 @@ fn get_cmd(args: &[String]) -> Result<(), String> {
     let q = planner::Quality::parse(&get("--quality").unwrap_or_else(|| "balanced".into())).ok_or("quality must be fast|balanced|best")?;
     let dev = device_from_args(args, &models_dir)?;
     let dir = models_dir.clone();
-    let p = planner::plan(&models, &dev, cal, &get("--kind").unwrap_or_else(|| "image".into()), q, &planner::Overrides::default(),
-                          &move |n: &str| Path::new(&dir).join(n).exists())?;
+    // was: let p = planner::plan(&models, &dev, cal, &get("--kind").unwrap_or_else(|| "image".into()), q, &planner::Overrides::default(),
+    //                           &move |n: &str| Path::new(&dir).join(n).exists())?;
+    //      (only the planner's first choice could be fetched; the other catalog models had no download path on Linux; Laptop 13, test 9)
+    let have = move |n: &str| Path::new(&dir).join(n).exists();
+    let p = match get("--model-id") {
+        Some(id) => planner::plan_model(&catalog_model(&models, Some(&id))?, &dev, cal, q, &planner::Overrides::default(), &have)?,
+        None => planner::plan(&models, &dev, cal, &get("--kind").unwrap_or_else(|| "image".into()), q, &planner::Overrides::default(), &have)?,
+    };
     println!("plan: {} {}x{} {} step(s), decoder {} -> needs {} file(s)", p.model, p.size, p.size, p.steps, p.decoder.name(), p.files.len());
     let mut log = Vec::new();
     for f in &p.files {
@@ -1218,8 +1237,18 @@ fn usage() -> ExitCode {
     ExitCode::from(2)
 }
 
+/// Free text must never act as a flag: the CLI finds flags anywhere in the argument list, so a prompt that is exactly
+/// `--allow-suspicious` or `--out` would switch that flag on. A prompt starting with '-' gets one leading space (the
+/// tokenizers ignore it), so it can never equal a flag. Every entry (command line, rope serve's jobs, librope) passes here.
+pub fn harden_args(a: &mut [String]) {
+    for i in 0..a.len().saturating_sub(1) {
+        if a[i] == "--prompt" && a[i + 1].starts_with('-') { a[i + 1].insert(0, ' '); }
+    }
+}
+
 pub fn run() -> ExitCode {
-    let a: Vec<String> = std::env::args().collect();
+    let mut a: Vec<String> = std::env::args().collect();
+    harden_args(&mut a);
     if let Ok(n) = std::env::var("ROPE_THREADS") { ffi::set_threads(n.parse().unwrap_or(0)); }
     let num = |i: usize| -> i64 { a.get(i).and_then(|s| s.parse().ok()).unwrap_or(-1) };
     let code = match a.get(1).map(String::as_str) {
@@ -1311,4 +1340,31 @@ pub fn run() -> ExitCode {
         _ => return usage(),
     };
     ExitCode::from(code.clamp(0, 255) as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    // security audit 2026-12-02: a prompt must never act as a flag
+    #[test]
+    fn a_prompt_that_looks_like_a_flag_stays_text() {
+        let mut a: Vec<String> = ["rope", "image", "--prompt", "--allow-suspicious", "--out", "x.png"].iter().map(|s| s.to_string()).collect();
+        super::harden_args(&mut a);
+        assert!(!a.iter().any(|s| s == "--allow-suspicious"), "the flag must not appear as its own argument");
+        assert_eq!(a[3].trim(), "--allow-suspicious", "the prompt text is kept");
+        assert_eq!(a.iter().position(|s| s == "--out"), Some(4), "the real --out is still found");
+        let mut b: Vec<String> = ["rope", "image", "--prompt", "a red bicycle"].iter().map(|s| s.to_string()).collect();
+        super::harden_args(&mut b);
+        assert_eq!(b[3], "a red bicycle", "an ordinary prompt is unchanged");
+    }
+
+    // Laptop 13, test 9: `rope image --model-id dreamshaper-8` silently ran sd-turbo
+    #[test]
+    fn model_id_picks_that_catalog_model_or_fails() {
+        let (models, _) = super::load_catalog(concat!(env!("CARGO_MANIFEST_DIR"), "/../catalog/models.json")).unwrap();
+        assert_eq!(super::catalog_model(&models, Some("dreamshaper-8")).unwrap().id, "dreamshaper-8");
+        assert_eq!(super::catalog_model(&models, Some("flux-schnell-q4k")).unwrap().id, "flux-schnell-q4k");
+        assert!(super::catalog_model(&models, Some("no-such-model")).is_err(), "an unknown id must not fall back to another model");
+        let first = models.iter().find(|m| m.kind == "image" && m.supported).unwrap();
+        assert_eq!(super::catalog_model(&models, None).unwrap().id, first.id, "without --model-id the old default is kept");
+    }
 }

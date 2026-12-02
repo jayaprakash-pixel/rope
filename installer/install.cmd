@@ -13,12 +13,12 @@ echo ============================================================
 echo ROPE SETUP
 echo Rope makes AI pictures on this laptop. It works offline after the model download.
 echo It installs for this user only and needs no administrator rights.
-echo    Program:          %DST%
-echo    Models, pictures: %DATA%
+echo    Program:          "%DST%"
+echo    Models, pictures: "%DATA%"
 echo ============================================================
 
 rem Stop a running copy of an older Rope from this folder, so its files can be replaced.
-powershell -NoProfile -Command "Get-Process rope -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '%DST%\*' } | Stop-Process -Force" >nul 2>nul
+powershell -NoProfile -Command "Get-Process rope -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($env:DST + '\', 'OrdinalIgnoreCase') } | Stop-Process -Force" >nul 2>nul
 
 if not exist "%DST%\catalog" mkdir "%DST%\catalog"
 if not exist "%DATA%\models" mkdir "%DATA%\models"
@@ -34,10 +34,10 @@ tar -xf "%SRC%app.zip" -C "%DST%\app" || goto fail
 echo Program files copied (%EXE%).
 
 rem Start menu entry "Rope", and the entry in Settings - Apps (with Uninstall).
-powershell -NoProfile -Command "$l = Join-Path ([Environment]::GetFolderPath('Programs')) 'Rope.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); $s.TargetPath = '%DST%\rope.exe'; $s.Arguments = 'app'; $s.WorkingDirectory = '%DST%'; $s.Description = 'Rope: AI pictures on this laptop'; $s.Save()" || goto fail
+powershell -NoProfile -Command "$l = Join-Path ([Environment]::GetFolderPath('Programs')) 'Rope.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); $s.TargetPath = (Join-Path $env:DST 'rope.exe'); $s.Arguments = 'app'; $s.WorkingDirectory = $env:DST; $s.Description = 'Rope: AI pictures on this laptop'; $s.Save()" || goto fail
 set "KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Rope"
 reg add "%KEY%" /v DisplayName /d "Rope" /f >nul
-reg add "%KEY%" /v DisplayVersion /d "0.1.0" /f >nul
+reg add "%KEY%" /v DisplayVersion /d "0.1.2" /f >nul
 reg add "%KEY%" /v Publisher /d "Rope" /f >nul
 reg add "%KEY%" /v InstallLocation /d "%DST%" /f >nul
 reg add "%KEY%" /v DisplayIcon /d "%DST%\rope.exe" /f >nul
@@ -74,7 +74,7 @@ goto end
 
 :fail
 echo.
-echo SETUP FAILED. The message above says why. Nothing outside %DST% was changed.
+echo SETUP FAILED. The message above says why. Nothing outside "%DST%" was changed.
 pause
 exit /b 1
 

@@ -151,7 +151,7 @@ fn parse_gguf<R: Read + Seek>(r: &mut Rd<R>) -> Res<ModelFile> {
         let mut ne: u64 = 1;
         for _ in 0..nd {
             let v = r.u64()?;
-            if v > i64::MAX as u64 { return Err(format!("bad shape in {name}")); }
+            if v == 0 || v > i64::MAX as u64 { return Err(format!("bad shape in {name}")); }
             ne = ne.checked_mul(v).ok_or_else(|| format!("bad shape in {name}"))?;
             shape.push(v);
         }
@@ -287,7 +287,7 @@ fn parse_safetensors<R: Read + Seek>(r: &mut Rd<R>, hlen: u64) -> Res<ModelFile>
                             if !j.eat(b']') {
                                 loop {
                                     let d = j.u64()?;
-                                    if v.len() >= MAX_DIMS || d > i64::MAX as u64 { return Err(format!("malformed entry for {name}")); }
+                                    if v.len() >= MAX_DIMS || d == 0 || d > i64::MAX as u64 { return Err(format!("malformed entry for {name}")); }
                                     v.push(d);
                                     if !j.eat(b',') { break; }
                                 }

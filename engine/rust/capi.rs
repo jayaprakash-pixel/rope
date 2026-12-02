@@ -49,7 +49,10 @@ fn args_from_request(req: &str) -> Result<Vec<String>, String> {
     let mut a: Vec<String> = Vec::new();
     for (key, flag) in [("model", "--model"), ("prompt", "--prompt"), ("quality", "--quality"), ("out", "--out"), ("models_dir", "--models-dir"),
                         ("catalog", "--catalog"), ("lora", "--lora"), ("upscale", "--upscale"), ("only", "--only")] {
-        if let Some(s) = v.get(key).and_then(json::Value::as_str) { a.extend([flag.to_string(), s.to_string()]); }
+        if let Some(s) = v.get(key).and_then(json::Value::as_str) {
+            if key != "prompt" && s.starts_with('-') { return Err(format!("{key} must not start with '-'")); }
+            a.extend([flag.to_string(), s.to_string()]);
+        }
     }
     for (key, flag) in [("seed", "--seed"), ("size", "--size"), ("steps", "--steps"), ("lora_scale", "--lora-scale"), ("ram_gib", "--ram-gib")] {
         if let Some(x) = v.get(key).and_then(json::Value::as_f64) { a.extend([flag.to_string(), if key == "lora_scale" || key == "ram_gib" { x.to_string() } else { (x as u64).to_string() }]); }
@@ -57,10 +60,11 @@ fn args_from_request(req: &str) -> Result<Vec<String>, String> {
     if v.get("no_gpu").and_then(json::Value::as_bool) == Some(true) { a.push("--no-gpu".into()); }
     a.extend(["--disk-mb".to_string(), "0".to_string()]);
     models::set_no_download(v.get("allow_download").and_then(json::Value::as_bool) != Some(true));
+    crate::cli::harden_args(&mut a);
     Ok(a)
 }
 
-/// Version text of the library, e.g. "0.1.0".
+/// Version text of the library, e.g. "0.1.2".
 #[no_mangle]
 pub extern "C" fn rope_version() -> *const c_char { concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr() as *const c_char }
 

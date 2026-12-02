@@ -105,11 +105,11 @@ pub fn ensure(dir: &Path, f: &FileSpec, log: &mut Vec<String>) -> Result<Outcome
     if let Some(parent) = target.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
     let part = dir.join(format!("{}.part", f.name));
     let url = format!("https://huggingface.co/{}/resolve/main/{}", f.repo, f.path);
-    let st = Command::new(curl()).args(["-L", "--fail", "--silent", "--show-error", "--retry", "3", "-C", "-", "-o"]).arg(&part).arg(&url)
+    let st = Command::new(curl()).args(["-L", "--proto", "=https", "--proto-redir", "=https", "--fail", "--silent", "--show-error", "--retry", "3", "-C", "-", "-o"]).arg(&part).arg(&url)
         .status().map_err(|e| format!("cannot run curl: {e}"))?;
     if !st.success() { return Err(format!("download failed for {} ({url})", f.name)); }
     let len = fs::metadata(&part).map_err(|e| e.to_string())?.len();
-    if len != f.bytes { return Err(format!("{}: downloaded {len} bytes, catalog says {}", f.name, f.bytes)); }
+    if len != f.bytes { let _ = fs::remove_file(&part); return Err(format!("{}: downloaded {len} bytes, catalog says {} (the partial file was removed; try again)", f.name, f.bytes)); }
     verify(dir, f, &part)?;
     Ok(Outcome::Downloaded)
 }

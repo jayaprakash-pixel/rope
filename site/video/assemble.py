@@ -58,7 +58,7 @@ cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(vf), 
        "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-profile:v", "high", "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4]
 subprocess.run(cmd, check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2.2", "-i", mp4, "-frames:v", "1", "-vf", "scale=1280:-1", "-q:v", "82", os.path.join(PUB, "demo-poster.webp")], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "3.4", "-i", mp4, "-frames:v", "1", "-vf", "scale=1280:-1", "-q:v", "82", os.path.join(PUB, "demo-poster.webp")], check=True)
 
 def ts(x): return f"{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{x % 60:06.3f}"
 with open(os.path.join(PUB, "demo.vtt"), "w", encoding="utf-8") as f:

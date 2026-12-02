@@ -296,6 +296,8 @@ pub struct Plan {
 pub struct Overrides { pub size: Option<u32>, pub steps: Option<u32>, pub decoder: Option<Decoder>, pub vae_tile: Option<u32>, pub upscale: bool }
 
 const BALANCED_BUDGET_S: f64 = 60.0;
+/// Balanced also keeps the full VAE when it adds at most this share to the tiny-decoder time (Laptop 13).
+const BALANCED_VAE_SHARE: f64 = 0.15;
 
 /// Choose model, steps, size, decoder and placement for a request. `have(name)` says if a file is already local.
 pub fn plan(models: &[ModelSpec], dev: &Device, cal: Cal, kind: &str, q: Quality, ov: &Overrides,
@@ -326,8 +328,15 @@ pub fn plan_model(m: &ModelSpec, dev: &Device, cal: Cal, q: Quality, ov: &Overri
         Quality::Best => Decoder::Vae,
         Quality::Balanced => {
             let t = estimate(m, dev, cal, size, steps, Decoder::Vae, tile_for(Decoder::Vae).unwrap_or(64)).total;
-            if t <= BALANCED_BUDGET_S { Decoder::Vae } else {
-                notes.push(format!("full VAE would take ~{t:.0} s here (balanced budget {BALANCED_BUDGET_S:.0} s); using the tiny decoder (TAESD)"));
+            // added (Laptop 13): a long run keeps the full VAE when it adds little time, e.g. 20-step SD 1.5 on a CPU:
+            // ~213 s with the VAE vs ~203 s with TAESD (+5%). Before, every 20-step model got TAESD.
+            let t_taesd = estimate(m, dev, cal, size, steps, Decoder::Taesd, 64).total;
+            let extra = t - t_taesd;
+            // was: if t <= BALANCED_BUDGET_S { Decoder::Vae } else {
+            if t <= BALANCED_BUDGET_S || extra <= BALANCED_VAE_SHARE * t_taesd { Decoder::Vae } else {
+                // was: notes.push(format!("full VAE would take ~{t:.0} s here (balanced budget {BALANCED_BUDGET_S:.0} s); using the tiny decoder (TAESD)"));
+                //      ("~213 s" read as the decoder alone; it is the whole picture)
+                notes.push(format!("with the full VAE the picture would take ~{t:.0} s here (+{extra:.0} s; balanced budget {BALANCED_BUDGET_S:.0} s or +{:.0}%); using the tiny decoder (TAESD)", BALANCED_VAE_SHARE * 100.0));
                 Decoder::Taesd
             }
         }
@@ -502,6 +511,21 @@ mod tests {
         Device { ram_usable_gib: ram, ram_free_gib: ram, on_battery: false, cores, avx2: true, disk_read_gbs: disk, disk_free_gib: 50.0,
                  gemm_gflops: cal.gflops * speed, gemm_gflops_1t: cal.gflops_1t * speed,
                  gpu: gpu.map(|(n, v)| Gpu { name: n.into(), vram_free_gib: v, tensor_cores: false, gflops: 1700.0, h2d_gbs: 6.67 }) }
+    }
+
+    // Laptop 13: every 20-step model got TAESD on "balanced" although the full VAE added only ~10 s to ~200 s (5%)
+    #[test]
+    fn balanced_keeps_the_full_vae_when_it_costs_little_extra() {
+        let (m, cal) = catalog();
+        let ds = m.iter().find(|m| m.id == "dreamshaper-8").unwrap();
+        let p = plan_model(ds, &dev(14.6, 8, 1.0, 2.8, None, cal), cal, Quality::Balanced, &Overrides::default(), &|_| true).unwrap();
+        assert!(p.estimate.total > BALANCED_BUDGET_S, "the case must be over the old 60 s budget: {}", p.estimate.total);
+        assert_eq!(p.decoder, Decoder::Vae, "notes: {:?}", p.notes);
+        // a 1-step model on a slow 4 GB laptop: the VAE would multiply the time, so TAESD stays
+        let st = m.iter().find(|m| m.id == "sd-turbo").unwrap();
+        let p = plan_model(st, &dev(3.4, 2, 1.0 / 6.0, 0.45, None, cal), cal, Quality::Balanced, &Overrides::default(), &|_| true).unwrap();
+        assert_eq!(p.decoder, Decoder::Taesd);
+        assert!(p.notes.iter().any(|n| n.contains("tiny decoder")), "the reason is still given: {:?}", p.notes);
     }
 
     #[test]

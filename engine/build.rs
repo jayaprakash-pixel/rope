@@ -15,8 +15,15 @@ fn main() {
     cfg.arg("-S").arg(&src).arg("-B").arg(&out).arg(format!("-DROPE_CUDA={}", if cuda { "ON" } else { "OFF" }));
     if windows { cfg.args(["-G", "Visual Studio 17 2022", "-A", "x64"]); } else { cfg.arg("-DCMAKE_BUILD_TYPE=Release"); }
     let mut toolkit = None;
-    if cuda && !windows { panic!("the CUDA build is Windows-only for now"); }
-    if cuda {
+    // was: if cuda && !windows { panic!("the CUDA build is Windows-only for now"); }
+    //      (Laptop 13: RTX 2050 on Ubuntu unused; Linux now uses the nvcc on PATH, e.g. apt nvidia-cuda-toolkit 12.4)
+    let mut cudart_dir = None;
+    if cuda && !windows {
+        let dirs = [env::var("CUDA_PATH").map(|p| format!("{p}/lib64")).unwrap_or_default(), "/usr/local/cuda/lib64".into(), "/usr/lib/x86_64-linux-gnu".into()];
+        cudart_dir = Some(dirs.into_iter().find(|d| !d.is_empty() && PathBuf::from(d).join("libcudart_static.a").exists())
+            .expect("CUDA toolkit not found: libcudart_static.a is not in $CUDA_PATH/lib64, /usr/local/cuda/lib64 or /usr/lib/x86_64-linux-gnu"));
+    }
+    if cuda && windows {
         // Newest installed toolkit, passed explicitly: works in shells opened before the CUDA install.
         let root = PathBuf::from(r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA");
         let mut v: Vec<_> = std::fs::read_dir(&root).expect("CUDA toolkit not found").flatten().map(|e| e.path()).collect();
@@ -55,6 +62,12 @@ fn main() {
     if let Some(tk) = toolkit {
         println!("cargo:rustc-link-search=native={}", tk.join("lib").join("x64").display());
         println!("cargo:rustc-link-lib=static=cudart_static");
+    }
+    if let Some(d) = cudart_dir {
+        println!("cargo:rustc-link-search=native={d}");
+        println!("cargo:rustc-link-lib=static=cudart_static");
+        println!("cargo:rustc-link-lib=dylib=rt");   // cudart_static needs librt besides dl and pthread (linked above)
+        println!("cargo:rustc-link-lib=dylib=stdc++"); // the .cu objects in the static ropek need the C++ runtime
     }
     println!("cargo:rerun-if-changed=src");
     println!("cargo:rerun-if-changed=CMakeLists.txt");

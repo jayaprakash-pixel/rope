@@ -20,3 +20,9 @@ kit/
 # ElevenLabs API key (local only, never commit)
 /elevenlabs
 /elevenlabs*
+
+# owner documents, never committed
+/Rope_Overview.*
+
+# results from testers: reports can carry laptop and user names
+/field-results/

@@ -30,3 +30,15 @@ fn default_probe_runs() {
     let j = probe(&[]);
     assert!(j.trim_start().starts_with('{') && j.trim_end().ends_with('}'), "probe output is not a JSON object:\n{j}");
 }
+
+// Laptop 13: on a fresh Linux setup `rope suggest` stopped with "probe failed" because models/ did not exist yet
+#[test]
+fn missing_models_dir_still_probes_its_disk() {
+    let dir = std::env::temp_dir().join(format!("rope-no-such-dir-{}", std::process::id())).join("models");
+    assert!(!dir.exists());
+    let out = Command::new(env!("CARGO_BIN_EXE_rope")).args(["probe", "--disk-mb", "0", "--dir"]).arg(&dir).output().expect("rope probe did not start");
+    assert!(out.status.success(), "rope probe failed on a missing directory: {}", String::from_utf8_lossy(&out.stderr));
+    let j = String::from_utf8(out.stdout).unwrap();
+    assert!(j.contains("\"free_gib\""), "the disk of the nearest existing parent must be reported:\n{j}");
+    assert!(!dir.exists(), "the probe must not create the directory");
+}

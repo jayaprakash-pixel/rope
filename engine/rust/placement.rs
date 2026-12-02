@@ -59,6 +59,9 @@ pub struct Placement {
     pub upload_once_s: f64,      // first image only: resident weights RAM -> VRAM
     pub vram_used_gib: f64,      // resident weights + ring + reserve + scratch
     pub vram_budget_gib: f64,
+    /// The VRAM manager's share (resident weights + ring + scratch): the rest of vram_used_gib is the reserve and the
+    /// device activations, which are allocated outside the manager (Laptop 13: Linux has no WDDM spill, so they must fit).
+    pub vram_manager_gib: f64,
     pub ram_cache_gib: f64,      // weights kept in the OS file cache
     pub ram_cache_budget_gib: f64,
 }
@@ -153,7 +156,9 @@ pub fn place(blocks: &[BlockCost], dev: &Dev, u: &Use) -> Result<Placement, Stri
     }
     let used = if vram + ring > 0.0 { vram + ring + GPU_RESERVE_GIB + GPU_SCRATCH_GIB + gpu_act } else { 0.0 };
     let upload_once_s = blocks.iter().zip(&at).filter(|(_, w)| **w == Where::GpuResident).map(|(b, _)| up(b)).sum();
-    Ok(Placement { blocks: out, seconds: total, upload_once_s, vram_used_gib: used, vram_budget_gib: dev.vram_gib, ram_cache_gib: cache, ram_cache_budget_gib: cache_budget })
+    // was: Ok(Placement { blocks: out, seconds: total, upload_once_s, vram_used_gib: used, vram_budget_gib: dev.vram_gib, ram_cache_gib: cache, ram_cache_budget_gib: cache_budget })
+    let manager = if vram + ring > 0.0 { vram + ring + GPU_SCRATCH_GIB } else { 0.0 };
+    Ok(Placement { blocks: out, seconds: total, upload_once_s, vram_used_gib: used, vram_budget_gib: dev.vram_gib, vram_manager_gib: manager, ram_cache_gib: cache, ram_cache_budget_gib: cache_budget })
 }
 
 /// Read a `rope profile --json` document into block costs + activation peaks (every block GPU-capable;
@@ -184,6 +189,21 @@ mod tests {
     /// The dev laptop's measured speeds (CPU per component from rope's own runs; GPU FP16 path; PCIe from the probe).
     fn dev(ram: f64, vram: f64) -> Dev {
         Dev { ram_gib: ram, vram_gib: vram, cpu_gflops: [280.0, 150.0, 114.0], gpu_gflops: 1700.0, h2d_gbs: 6.67, disk_gbs: 3.4 }
+    }
+
+    // Laptop 13 (Linux, RTX 2050 3.6 GiB free): the VRAM manager filled free - 0.4 GiB and the activations failed cudaMalloc
+    #[test]
+    fn vram_manager_share_leaves_room_for_reserve_and_activations() {
+        for (model, calls) in [("sd15", 40.0), ("sdturbo", 1.0), ("flux", 4.0)] {
+            let (blocks, peak) = fixture(model);
+            for vram in [2.0, 3.59, 8.0] {
+                let p = place(&blocks, &dev(8.0, vram), &Use { denoiser_calls: calls, peak_private: peak }).unwrap();
+                if p.vram_used_gib == 0.0 { assert_eq!(p.vram_manager_gib, 0.0); continue; }
+                let act = peak[1] / GIB;
+                assert!((p.vram_manager_gib + GPU_RESERVE_GIB + act - p.vram_used_gib).abs() < 1e-9, "{model} {vram}: manager {:.2} + reserve + activations {act:.2} != used {:.2}", p.vram_manager_gib, p.vram_used_gib);
+                assert!(p.vram_manager_gib <= vram - GPU_RESERVE_GIB - act + 1e-9, "{model} {vram}: the manager may not take the activations' VRAM");
+            }
+        }
     }
 
     #[test]

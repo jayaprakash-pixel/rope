@@ -382,7 +382,20 @@ int rope_probe_run(rope_probe *p, const char *dir, int disk_test_mb) {
     probe_adapters(p);
     char real[PATH_MAX];
     const char *d = dir && *dir ? dir : ".";
-    if (!realpath(d, real)) return -1;
+    /* was: if (!realpath(d, real)) return -1;
+       (a models folder that does not exist yet made `rope suggest` stop with "probe failed" on a fresh setup; Laptop 13)
+       Now: measure the disk of the nearest existing parent; the folder is not created here. */
+    if (!realpath(d, real)) {
+        char up[PATH_MAX];
+        snprintf(up, sizeof up, "%s", d);
+        for (;;) {
+            char *slash = strrchr(up, '/');
+            if (!slash) { if (!realpath(".", real)) return -1; break; }
+            if (slash == up) { snprintf(real, sizeof real, "/"); break; }
+            *slash = 0;
+            if (realpath(up, real)) break;
+        }
+    }
     drive_only(real, p->disk_dir, sizeof p->disk_dir);
     struct statvfs sv;
     if (!statvfs(real, &sv)) { p->disk_free = (uint64_t)sv.f_bavail * sv.f_frsize; p->disk_total = (uint64_t)sv.f_blocks * sv.f_frsize; }

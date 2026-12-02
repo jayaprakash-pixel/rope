@@ -5,13 +5,16 @@ import { DOWNLOAD, REPO } from '../site'
 
 export function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    try { return (localStorage.getItem('rope-theme') as 'dark' | 'light') || 'dark' } catch { return 'dark' }
+    // the visitor's own choice wins; else the system setting (daylight unless the system is dark)
+    const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    try { return (localStorage.getItem('rope-theme') as 'dark' | 'light') || system } catch { return system }
   })
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('rope-theme', theme) } catch { /* private mode */ }
-  }, [theme])
-  return [theme, setTheme] as const
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  const choose = (t: 'dark' | 'light') => {
+    setTheme(t)
+    try { localStorage.setItem('rope-theme', t) } catch { /* private mode */ }
+  }
+  return [theme, choose] as const
 }
 
 export default function Nav({ home = true }: { home?: boolean }) {
@@ -29,6 +32,7 @@ export default function Nav({ home = true }: { home?: boolean }) {
       <div className="wrap">
         <a className="logo" href="/"><img src="/rope.svg" alt="" />rope</a>
         <nav className="nav-links" aria-label="Main">
+          <a href={h('film')}>Film</a>
           <a href={h('how')}>How it works</a>
           <a href={h('planner')}>Will it run?</a>
           <a href={h('features')}>Features</a>
@@ -55,6 +59,8 @@ export function Footer() {
           <a href={REPO} target="_blank" rel="noreferrer">Source code</a>
           <a href={`${REPO}/releases`} target="_blank" rel="noreferrer">Releases</a>
           <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">Report a problem</a>
+          <a href="/terms.html">Terms</a>
+          <a href="/privacy.html">Privacy</a>
         </span>
       </div>
     </footer>

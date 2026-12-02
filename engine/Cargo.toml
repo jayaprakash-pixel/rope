@@ -1,6 +1,6 @@
 [package]
 name = "rope"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 description = "Run big image, video and text AI models on low-end laptops"
 license = "MIT"

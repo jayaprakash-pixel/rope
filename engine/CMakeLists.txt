@@ -27,7 +27,9 @@ else()
 endif()
 
 if(ROPE_CUDA)
-  set(CMAKE_CUDA_ARCHITECTURES 61 75)  # Pascal (GTX 10xx / MX) + Turing (GTX 16xx); must precede enable_language
+  # was: set(CMAKE_CUDA_ARCHITECTURES 61 75)  # Pascal (GTX 10xx / MX) + Turing (GTX 16xx); must precede enable_language
+  # + 86 Ampere (RTX 20xx/30xx laptops, e.g. RTX 2050 on Laptop 13): native code instead of a PTX JIT at every start
+  set(CMAKE_CUDA_ARCHITECTURES 61 75 86)
   enable_language(CUDA)
 endif()
 

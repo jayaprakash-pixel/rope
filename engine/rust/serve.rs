@@ -145,6 +145,11 @@ fn handle(s: &Server, mut c: TcpStream) -> std::io::Result<()> {
     // loopback Host only (a DNS name pointing at 127.0.0.1 must not reach this API)
     let host = r.headers.get("host").map(String::as_str).unwrap_or("");
     if host != format!("127.0.0.1:{}", s.port) && host != format!("localhost:{}", s.port) { return json_err(&mut c, "403 Forbidden", "bad host"); }
+    // a page on another site cannot even GET from here (no reading was possible before; this also stops it from making
+    // the server spawn plans or disk tests). Browsers send Sec-Fetch-Site; requests without it (tools, the app) pass.
+    if matches!(r.headers.get("sec-fetch-site").map(String::as_str), Some("cross-site") | Some("same-site")) {
+        return json_err(&mut c, "403 Forbidden", "cross-site request");
+    }
     if r.method == "POST" {
         if let Some(o) = r.headers.get("origin") { if !s.origins.iter().any(|a| a == o) { return json_err(&mut c, "403 Forbidden", "bad origin"); } }
     }
@@ -335,6 +340,8 @@ fn mine_add(s: &Server, c: &mut TcpStream, body: &[u8]) -> std::io::Result<()> {
     if path.is_empty() || path.len() > 1024 || path.chars().any(char::is_control) { return json_err(c, "400 Bad Request", "path must be the full path of a model file"); }
     let p = Path::new(&path);
     if !p.is_absolute() { return json_err(c, "400 Bad Request", "use the full path, for example D:\\models\\my-model.safetensors"); }
+    // no network paths: opening \\host\share makes Windows sign in to that host with the user's (or service's) account
+    if path.starts_with("\\\\") || path.starts_with("//") { return json_err(c, "400 Bad Request", "network paths are not accepted: copy the file to this laptop first"); }
     if !p.is_file() { return json_err(c, "404 Not Found", "no file at this path"); }
     let mut l = mine_list(s);
     let id = mine_id(&path);
