@@ -221,7 +221,7 @@ function Does() {
 /* ------------------------------------------------------------------ honest status: three taped notes */
 const NOTES = [
   { h: 'Built and tested', icon: <Check size={16} aria-hidden />, cls: 'note-ok', items: ['SD 1.5, SD 2.x, SD-Turbo, SDXL, SDXL-Turbo, FLUX.1-schnell', 'Processor (AVX2, SSE4.1) and NVIDIA graphics cards', 'The plan: model, size, steps, memory and time', 'Live preview, pause, prompt change', 'LoRA, ×4 upscale, your own model files', 'Windows installer, local API, C library'] },
-  { h: 'Works, with limits', icon: <CircleDashed size={16} aria-hidden />, cls: 'note-warn', items: ['13 of 17 catalog models are checked from their file, not run yet', 'Time estimates are 30–40% too short on RTX 30-series laptops', 'Linux: a command-line test only', 'Not code-signed yet: Windows warns first', 'Models download from the installer, not from the app'] },
+  { h: 'Works, with limits', icon: <CircleDashed size={16} aria-hidden />, cls: 'note-warn', items: ['13 of 17 catalog models are checked from their file, not run yet', 'GPU time estimates are 30–60% off on RTX laptops', 'Linux: command line only, built from source', 'Not code-signed yet: Windows warns first', 'Models download from the installer, not from the app'] },
   { h: 'Not yet', icon: <Clock size={16} aria-hidden />, cls: 'note-next', items: ['Video models', 'Text models', 'macOS', 'A code-signed installer', 'A download button in the app'] },
 ]
 
@@ -310,7 +310,7 @@ function Install() {
               <ShieldCheck size={15} aria-hidden /> <span>SHA-256 {SETUP_SHA256}</span> <em>{copied ? 'copied' : 'copy'}</em>
             </button>
           )}
-          <p className="slip-foot">Mac and Linux are not supported yet.</p>
+          <p className="slip-foot">macOS is not supported yet. On Linux, build the command-line program from source.</p>
         </div>
       </div>
     </section>
@@ -324,7 +324,7 @@ const FAQ = [
   ['My laptop has no graphics card. Will it work?', 'Yes, Rope was built for that. A picture with SD-Turbo takes about 7 to 31 seconds on ordinary 8 GB laptops using only the processor. Bigger models take minutes, and the plan tells you how many before you start.'],
   ['Why does Windows warn me?', 'Rope is not code-signed yet, and Windows warns about unsigned programs it has not seen often. You can check the file: its SHA-256 fingerprint is on this page and on the GitHub release. Company-managed laptops may block it completely.'],
   ['Can I use a model I already have?', 'Yes, if it is a Stable Diffusion 1.x, 2.x, SDXL or FLUX.1-schnell file in .safetensors or .gguf. Paste its path in the app under "Your own model files". Rope does not open .ckpt files, because they can contain hidden code.'],
-  ['How good are the time estimates?', 'On 9 runs on real laptops, the plan was within 25% on 7. Laptops with very little free memory are slower; the plan adds time for that. Estimates for RTX 30-series graphics cards are still too short.'],
+  ['How good are the time estimates?', 'On 10 runs on real laptops, the plan was within 25% on 8. Laptops with very little free memory are slower; the plan adds time for that. Estimates for NVIDIA RTX laptop cards are still 30–60% off: too short on an RTX 3050, too long on an RTX 2050.'],
 ]
 
 function Faq() {

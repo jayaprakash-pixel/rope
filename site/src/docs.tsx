@@ -52,7 +52,7 @@ function Docs() {
             <thead><tr><th>Quality</th><th>What Rope does</th></tr></thead>
             <tbody>
               <tr><td>Fast</td><td>Fewest steps and the tiny decoder (TAESD) where the model has one.</td></tr>
-              <tr><td>Balanced</td><td>The model's normal steps. The full decoder if it takes under 60 seconds on this laptop.</td></tr>
+              <tr><td>Balanced</td><td>The model's normal steps. The full decoder if the picture takes under 60 seconds on this laptop, or if the full decoder adds at most 15% to the time.</td></tr>
               <tr><td>Best</td><td>More steps and the full decoder.</td></tr>
             </tbody>
           </table>
@@ -83,7 +83,9 @@ function Docs() {
 rope suggest               every catalog model: runs here? time, size, memory
 rope plan                  the plan for the best model on this laptop
 rope get                   download and verify the planned model's files
-rope image --prompt "..."  make a picture (add --model <file> for your own)
+                           (add --model-id <id> for another catalog model)
+rope image --prompt "..."  make a picture (add --model-id <id> for a catalog model,
+                           or --model <file> for your own)
 rope check-model <file>    can this laptop run this file, and how?
 rope app                   start the app and open it in the browser
 rope selftest              one test picture + a report (time and memory vs plan)`}</pre>

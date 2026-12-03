@@ -112,7 +112,7 @@ Each model has its own licence, shown in the app. Read it before you use the pic
 | Built and tested | Works, with limits | Roadmap |
 |---|---|---|
 | SD 1.5, SD 2.x / SD-Turbo, SDXL / SDXL-Turbo, FLUX.1-schnell | 13 of 17 catalog models checked from the header, not run yet | Video models (Wan 2.x) |
-| CPU (AVX2, SSE4.1) and NVIDIA CUDA | GPU time estimates 30–40% optimistic on RTX 30-series laptops | Text models (LLMs) |
+| CPU (AVX2, SSE4.1) and NVIDIA CUDA | GPU time estimates 30–60% off on RTX laptops (too short on RTX 3050, too long on RTX 2050) | Text models (LLMs) |
 | Planner: model, size, steps, decoder, memory, time | Linux: command-line program; the NVIDIA build is from source, tested on one laptop | macOS (Apple silicon) |
 | Live preview, pause, prompt change | Installer not code-signed | Code-signed installer |
 | LoRA, 4× upscaler, your own model files | Models download from the installer or CLI, not the app | Download button in the app |
