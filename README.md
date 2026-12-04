@@ -103,7 +103,8 @@ Each picture runs in its own process, so memory goes back to Windows when it end
 
 ## Models
 
-Rope runs four families: **Stable Diffusion 1.x**, **Stable Diffusion 2.x** (SD-Turbo), **SDXL** (SDXL-Turbo, SDXL-Lightning, fine-tunes) and **FLUX.1-schnell** (GGUF, quantized). The catalog holds 17 models, from 2 GB to 12 GB files. 13 of them were added from their file header and Hugging Face metadata (same architecture as a tested model) and are marked *not tested on Rope yet*.
+Rope runs four families: **Stable Diffusion 1.x**, **Stable Diffusion 2.x** (SD-Turbo), **SDXL** (SDXL-Turbo, SDXL-Lightning, fine-tunes) and **FLUX.1-schnell** (GGUF, quantized). <!-- was: The catalog holds 17 models, from 2 GB to 12 GB files. 13 of them were added from their file header and Hugging Face metadata (same architecture as a tested model) and are marked *not tested on Rope yet*. (Laptop 13 ran all 13, December 2026) -->
+The catalog holds 17 models, from 2 GB to 12 GB files. 13 of them were added from their file header and Hugging Face metadata; all 13 were then run on Rope on a second laptop and made correct pictures ([results](bench/results/laptop13_models.md)).
 
 Each model has its own licence, shown in the app. Read it before you use the pictures.
 

@@ -59,7 +59,7 @@ function Docs() {
           <p>The size buttons show only the sizes that fit in this laptop's memory, with the time for each. When the laptop has less than 2 GB of RAM free, the plan adds 20% to the time and tells you to close other programs. On battery, the speed can differ a lot from the plan.</p>
 
           <h2 id="models">Models</h2>
-          <p>Rope runs four model families: <b>Stable Diffusion 1.x</b>, <b>Stable Diffusion 2.x</b> (SD-Turbo), <b>SDXL</b> (SDXL-Turbo, SDXL-Lightning and fine-tunes) and <b>FLUX.1-schnell</b>. The catalog lists 17 models. Each one shows its download size, its licence, and "not tested on Rope yet" when it was checked only from its file header.</p>
+          <p>Rope runs four model families: <b>Stable Diffusion 1.x</b>, <b>Stable Diffusion 2.x</b> (SD-Turbo), <b>SDXL</b> (SDXL-Turbo, SDXL-Lightning and fine-tunes) and <b>FLUX.1-schnell</b>. The catalog lists 17 models. Each one shows its download size and its licence. All 17 have made a correct picture on Rope; a model that was only checked from its file header would show "not tested on Rope yet".</p>
           <p>To download a catalog model from the command line, open a terminal in the Rope program folder:</p>
           <pre>rope.exe get --models-dir "%LOCALAPPDATA%\Rope\models" --catalog catalog\models.json</pre>
           <p>The models are made by others. Read each model's licence before you use its pictures; some licences limit commercial use or certain content.</p>

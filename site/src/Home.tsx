@@ -170,7 +170,7 @@ function Planner() {
             </ol>
           </div>
         </div>
-        <p className="note">Times for one picture at "balanced" quality, with the model already downloaded. "Not tested yet": same architecture as a tested model, checked from its file, not run on Rope yet.</p>
+        <p className="note">Times for one picture at "balanced" quality, with the model already downloaded. All 17 models have made a correct picture on Rope. 13 of them were run on a second laptop (Linux, processor only); the three 25-step SDXL models ran there at 768 px.</p>
         <Versus />
       </div>
     </section>
