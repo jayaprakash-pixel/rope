@@ -260,7 +260,7 @@ function Does() {
 /* ------------------------------------------------------------------ honest status: three taped notes */
 const NOTES = [
   { h: 'Built and tested', icon: <Check size={16} aria-hidden />, cls: 'note-ok', items: ['SD 1.5, SD 2.x, SD-Turbo, SDXL, SDXL-Turbo, FLUX.1-schnell', 'Processor (AVX2, SSE4.1) and NVIDIA graphics cards', 'The plan: model, size, steps, memory and time', 'Live preview, pause, prompt change', 'LoRA, ×4 upscale, your own model files', 'Windows installer, local API, C library'] },
-  { h: 'Works, with limits', icon: <CircleDashed size={16} aria-hidden />, cls: 'note-warn', items: ['13 of 17 catalog models are checked from their file, not run yet', 'GPU time estimates are 30–60% off on RTX laptops', 'Linux: command line only, built from source', 'Not code-signed yet: Windows warns first', 'Models download from the installer, not from the app'] },
+  { h: 'Works, with limits', icon: <CircleDashed size={16} aria-hidden />, cls: 'note-warn', items: ['13 of 17 models were run on one Linux laptop (processor only), not yet in the Windows app', 'GPU time estimates are 30–60% off on RTX laptops', 'Linux: command line only, built from source', 'Not code-signed yet: Windows warns first', 'Models download from the installer, not from the app'] },
   { h: 'Not yet', icon: <Clock size={16} aria-hidden />, cls: 'note-next', items: ['Video models', 'Text models', 'macOS', 'A code-signed installer', 'A download button in the app'] },
 ]
 
