@@ -108,3 +108,12 @@ All reference checks give the same error values as before. 4 GB no-GPU profile, 
 | 512², one GPU call | 44.6 s | – | 3.07 GB | 0.105 GB | 4.5e-4 vs CPU |
 | 1024², CPU | 558 s | 2441 s (4 GB profile) | – | – | P2.1.1 run |
 | **1024², GPU** | **224 s** | **972 s** | 3.28 GB | 0.105 GB | 1.94 GiB resident, 394 hits |
+
+## Rope v0.1.2 against sd.cpp (P0), same 8 GB laptop — 2026-12-04
+Ryzen 5 5600H, 8 GB, GTX 1650 4 GB; 512², prompt "a red fox in a snowy forest", mean of 2 runs, 3.4–4.5 GB RAM free at the start.
+
+| Model, device | sd.cpp (P0) | Rope v0.1.2 | Runs | Plan |
+|---|---|---|---|---|
+| SD-Turbo, 1 step, full VAE, CPU build `--no-gpu` | 70.9 s | **19.4 s** | 19.5 s, 19.2 s | 20.7 s, 22.0 s |
+| SD-Turbo, 1 step, full VAE, CUDA build | 21.4 s | **8.7 s** | 9.2 s, 8.1 s | 7.5 s |
+| FLUX-schnell Q4_K, 4 steps, CUDA build | 120.7 s | **110.7 s** | 110.5 s, 110.9 s | 119.7 s, 124.1 s |

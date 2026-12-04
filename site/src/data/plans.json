@@ -15,7 +15,7 @@
 "size": 512,
 "steps": 1,
 "gpu": false,
-"dl": 4.9
+"dl": 0.0
 },
 {
 "id": "sdxl-turbo",
@@ -114,7 +114,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 0.0
 },
 {
 "id": "flux-schnell-q8",
@@ -125,7 +125,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 15.2
+"dl": 11.9
 },
 {
 "id": "flux-schnell-q4-0",
@@ -136,7 +136,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 6.4
 },
 {
 "id": "flux-schnell-q6k",
@@ -147,7 +147,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 12.4
+"dl": 9.2
 },
 {
 "id": "dreamshaper-xl-turbo",
@@ -211,7 +211,7 @@
 "size": 512,
 "steps": 1,
 "gpu": false,
-"dl": 4.9
+"dl": 0.0
 },
 {
 "id": "sdxl-turbo",
@@ -310,7 +310,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 0.0
 },
 {
 "id": "flux-schnell-q8",
@@ -321,7 +321,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 15.2
+"dl": 11.9
 },
 {
 "id": "flux-schnell-q4-0",
@@ -332,7 +332,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 6.4
 },
 {
 "id": "flux-schnell-q6k",
@@ -343,7 +343,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 12.4
+"dl": 9.2
 },
 {
 "id": "dreamshaper-xl-turbo",
@@ -407,7 +407,7 @@
 "size": 512,
 "steps": 1,
 "gpu": false,
-"dl": 4.9
+"dl": 0.0
 },
 {
 "id": "sdxl-turbo",
@@ -506,7 +506,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 0.0
 },
 {
 "id": "flux-schnell-q8",
@@ -517,7 +517,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 15.2
+"dl": 11.9
 },
 {
 "id": "flux-schnell-q4-0",
@@ -528,7 +528,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 9.7
+"dl": 6.4
 },
 {
 "id": "flux-schnell-q6k",
@@ -539,7 +539,7 @@
 "size": 512,
 "steps": 4,
 "gpu": false,
-"dl": 12.4
+"dl": 9.2
 },
 {
 "id": "dreamshaper-xl-turbo",
@@ -621,7 +621,7 @@
 "title": "Stable Diffusion 1.5 (EMA-only, FP32)",
 "runs": true,
 "tested": true,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -632,7 +632,7 @@
 "title": "DreamShaper 8 (SD 1.5 fine-tune, all-round)",
 "runs": true,
 "tested": false,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -643,7 +643,7 @@
 "title": "AbsoluteReality 1.8.1 (SD 1.5 fine-tune, photo)",
 "runs": true,
 "tested": false,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -654,7 +654,7 @@
 "title": "Realistic Vision 5.1 (SD 1.5 fine-tune, photo)",
 "runs": true,
 "tested": false,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -665,7 +665,7 @@
 "title": "Realistic Vision 6.0 B1 (SD 1.5 fine-tune, photo)",
 "runs": true,
 "tested": false,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -676,7 +676,7 @@
 "title": "Deliberate v2 (SD 1.5 fine-tune)",
 "runs": true,
 "tested": false,
-"s": 279,
+"s": 259,
 "size": 512,
 "steps": 20,
 "gpu": false,
@@ -687,7 +687,7 @@
 "title": "SDXL-Lightning 4-step (SDXL distilled)",
 "runs": true,
 "tested": false,
-"s": 315,
+"s": 284,
 "size": 1024,
 "steps": 4,
 "gpu": false,
@@ -698,7 +698,7 @@
 "title": "FLUX.1-schnell Q4_K (12B, 4 steps)",
 "runs": true,
 "tested": true,
-"s": 128,
+"s": 127,
 "size": 512,
 "steps": 4,
 "gpu": true,
@@ -709,7 +709,7 @@
 "title": "FLUX.1-schnell Q8_0 (12B, 4 steps, best quality of the quantized files)",
 "runs": true,
 "tested": false,
-"s": 406,
+"s": 367,
 "size": 512,
 "steps": 4,
 "gpu": false,
@@ -720,7 +720,7 @@
 "title": "FLUX.1-schnell Q4_0 (12B, 4 steps)",
 "runs": true,
 "tested": false,
-"s": 406,
+"s": 367,
 "size": 512,
 "steps": 4,
 "gpu": false,
@@ -731,7 +731,7 @@
 "title": "FLUX.1-schnell Q6_K (12B, 4 steps)",
 "runs": true,
 "tested": false,
-"s": 406,
+"s": 367,
 "size": 512,
 "steps": 4,
 "gpu": false,
@@ -742,7 +742,7 @@
 "title": "DreamShaper XL Turbo v2.1 (SDXL, few steps)",
 "runs": true,
 "tested": false,
-"s": 653,
+"s": 586,
 "size": 1024,
 "steps": 6,
 "gpu": false,
@@ -753,7 +753,7 @@
 "title": "Stable Diffusion XL base 1.0",
 "runs": true,
 "tested": false,
-"s": 2253,
+"s": 2016,
 "size": 1024,
 "steps": 25,
 "gpu": false,
@@ -764,7 +764,7 @@
 "title": "RealVisXL 4.0 (SDXL fine-tune, photo)",
 "runs": true,
 "tested": false,
-"s": 2253,
+"s": 2016,
 "size": 1024,
 "steps": 25,
 "gpu": false,
@@ -775,7 +775,7 @@
 "title": "Juggernaut XL v9 (SDXL fine-tune)",
 "runs": true,
 "tested": false,
-"s": 2253,
+"s": 2016,
 "size": 1024,
 "steps": 25,
 "gpu": false,

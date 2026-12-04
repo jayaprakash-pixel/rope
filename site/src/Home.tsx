@@ -171,8 +171,47 @@ function Planner() {
           </div>
         </div>
         <p className="note">Times for one picture at "balanced" quality, with the model already downloaded. "Not tested yet": same architecture as a tested model, checked from its file, not run on Rope yet.</p>
+        <Versus />
       </div>
     </section>
+  )
+}
+
+/* ------------------------------------------------------------------ without Rope vs with Rope: measured on the same laptop */
+// "without" = stable-diffusion.cpp (master-1090, Nov 2026), default settings, bench/diffusion/RESULTS.md (Phase 0).
+// "with" = Rope, bench/rope/RESULTS.md and the 0.1.2 runs. Same laptop: Ryzen 5 5600H, 8 GB, GTX 1650 4 GB.
+// without: null = it did not run.
+const VERSUS: { t: string; d: string; without: number | null; why?: string; with: number }[] = [
+  { t: 'SD-Turbo · 4 GB laptop, no graphics card', d: '512 px · full-quality decoder', without: 80.7, with: 18.0 },
+  { t: 'SD-Turbo · 8 GB laptop, no graphics card', d: '512 px · full-quality decoder', without: 70.9, with: 19.4 },
+  { t: 'SD-Turbo · 8 GB + GTX 1650', d: '512 px · full-quality decoder', without: 21.4, with: 8.7 },
+  { t: 'FLUX.1-schnell · 8 GB + GTX 1650', d: '512 px · 4 steps', without: 120.7, with: 110.7 },
+  { t: 'FLUX.1-schnell · 4 GB laptop, no graphics card', d: '512 px · 4 steps', without: null, why: 'did not run: out of memory', with: 308.9 },
+]
+
+function Versus() {
+  return (
+    <div id="versus" className="versus-block">
+        <h2>Without Rope, the same picture takes longer, or does not run.</h2>
+        <p className="sub">The same laptop, the same models, the same picture. "Without Rope" is stable-diffusion.cpp, a popular free program that runs these models on your own computer, with its default settings. Both are measured, not estimated.</p>
+        <div className="slip slip-list versus">
+          <p className="slip-head">ONE PICTURE · TIME FROM START TO FINISH</p>
+          <ol className="vs-rows">
+            {VERSUS.map((v) => {
+              const max = Math.max(v.without ?? 0, v.with)
+              return (
+                <li key={v.t}>
+                  <span className="pr-name">{v.t}</span>
+                  <span className="pr-meta">{v.d}</span>
+                  <span className="vs-bar vs-without"><i style={{ width: v.without ? `${(v.without / max) * 100}%` : '0%' }} /><b>Without Rope</b><em>{v.without ? fmt(Math.round(v.without)) : v.why}</em></span>
+                  <span className="vs-bar vs-with"><i style={{ width: `${(v.with / max) * 100}%` }} /><b>With Rope</b><em>{fmt(Math.round(v.with))}{v.without ? ` · ${(v.without / v.with).toFixed(1)}× faster` : ' · it runs'}</em></span>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+        <p className="note">Rope is faster mainly because it plans each picture for the laptop: it keeps the model file on disk and reads only the part it needs, instead of copying the whole model into memory, and it chooses a decoder that fits. The pictures are the same: Rope's output matches the reference implementation (diffusers) to within 88 dB PSNR. Measurements: bench/diffusion/RESULTS.md and bench/rope/RESULTS.md in the source code.</p>
+    </div>
   )
 }
 

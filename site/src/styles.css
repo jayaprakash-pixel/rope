@@ -166,6 +166,23 @@ section { padding: 112px 0; }
 .profile span { display: block; font-size: 14px; color: var(--ink-3); margin-top: 2px; }
 .profile[aria-selected='true'] span { color: #5a544a; }
 .slip-list { rotate: -0.4deg; }
+.versus-block { margin-top: 96px; }
+.versus { rotate: 0.3deg; max-width: 860px; }
+.vs-rows { list-style: none; margin: 0; padding: 0; }
+.vs-rows li { display: grid; gap: 4px 0; padding: 14px 0; border-top: 1px dashed var(--line); }
+.vs-rows li:first-child { border-top: 0; padding-top: 4px; }
+.vs-rows .pr-meta { grid-row: auto; margin-bottom: 4px; }
+.vs-bar { position: relative; display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 0 10px; font-size: 13.5px; }
+.vs-bar i { position: absolute; left: 0; top: 3px; bottom: 3px; border-radius: 3px; min-width: 3px; }
+.vs-bar b, .vs-bar em { position: relative; font-style: normal; }
+.vs-bar b { font-weight: 500; width: 9.5em; flex: none; }
+.vs-bar em { font-variant-numeric: tabular-nums; }
+.vs-without i { background: color-mix(in oklab, var(--ink-3) 22%, transparent); }
+.vs-without { color: var(--ink-2); }
+.vs-with i { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+.vs-with { color: var(--ink); }
+.vs-with em { font-weight: 600; }
+@media (max-width: 600px) { .vs-bar b { width: 7.5em; } .vs-bar { font-size: 12.5px; gap: 8px; } .versus-block { margin-top: 72px; } }
 .plan-rows { list-style: none; margin: 0; padding: 0; }
 .plan-rows li { display: grid; grid-template-columns: 1fr auto; gap: 0 18px; padding: 9px 0; border-top: 1px dashed var(--line); }
 .plan-rows li:first-child { border-top: 0; }
