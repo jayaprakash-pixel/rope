@@ -14,7 +14,7 @@ Offline. Free. No account. No graphics card needed.</p>
 </p>
 
 <p>
-<img alt="Version" src="https://img.shields.io/badge/version-0.1.2-a78bfa">
+<img alt="Version" src="https://img.shields.io/badge/version-0.1.3-a78bfa">
 <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-34d399">
 <img alt="Engine" src="https://img.shields.io/badge/engine-Rust%20%2B%20C%20%2B%20CUDA-f472b6">
 <img alt="Offline" src="https://img.shields.io/badge/runs-offline-22d3ee">
@@ -63,7 +63,7 @@ AI image tools assume a big graphics card. Most laptops don't have one — they 
 
 ## Install
 
-1. **[Download Rope-Setup.exe](https://github.com/jayaprakash-pixel/rope/releases/latest/download/Rope-Setup.exe)** (2.5 MB, Windows 10 or 11, 64-bit).
+1. **[Download Rope-Setup.exe](https://github.com/jayaprakash-pixel/rope/releases/latest/download/Rope-Setup.exe)** (2.7 MB, Windows 10 or 11, 64-bit).
 2. Open it. Rope is **not code-signed yet**, so Windows may show *"Windows protected your PC"*: click **More info → Run anyway**. It installs for your user only — no administrator rights.
 3. The setup reads your laptop, shows the model that fits and its download size, and asks before it downloads.
 4. Start **Rope** from the Start menu. It opens in your browser.
@@ -108,7 +108,7 @@ The catalog holds 17 models, from 2 GB to 12 GB files. 13 of them were added fro
 
 Each model has its own licence, shown in the app. Read it before you use the pictures.
 
-## Status — v0.1.2
+## Status — v0.1.3
 
 | Built and tested | Works, with limits | Roadmap |
 |---|---|---|

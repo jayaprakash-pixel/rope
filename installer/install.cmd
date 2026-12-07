@@ -37,7 +37,8 @@ rem Start menu entry "Rope", and the entry in Settings - Apps (with Uninstall).
 powershell -NoProfile -Command "$l = Join-Path ([Environment]::GetFolderPath('Programs')) 'Rope.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($l); $s.TargetPath = (Join-Path $env:DST 'rope.exe'); $s.Arguments = 'app'; $s.WorkingDirectory = $env:DST; $s.Description = 'Rope: AI pictures on this laptop'; $s.Save()" || goto fail
 set "KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Rope"
 reg add "%KEY%" /v DisplayName /d "Rope" /f >nul
-reg add "%KEY%" /v DisplayVersion /d "0.1.2" /f >nul
+rem was: reg add "%KEY%" /v DisplayVersion /d "0.1.2" /f   (0.1.3)
+reg add "%KEY%" /v DisplayVersion /d "0.1.3" /f >nul
 reg add "%KEY%" /v Publisher /d "Rope" /f >nul
 reg add "%KEY%" /v InstallLocation /d "%DST%" /f >nul
 reg add "%KEY%" /v DisplayIcon /d "%DST%\rope.exe" /f >nul
