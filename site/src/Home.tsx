@@ -193,18 +193,23 @@ function Planner() {
 // "with" = Rope, bench/rope/RESULTS.md and the 0.1.2 runs. Same laptop: Ryzen 5 5600H, 8 GB, GTX 1650 4 GB.
 // without: null = it did not run.
 const VERSUS: { t: string; d: string; without: number | null; why?: string; with: number }[] = [
-  { t: 'SD-Turbo · 4 GB laptop, no graphics card', d: '512 px · full-quality decoder', without: 80.7, with: 18.0 },
+  // was: { t: 'SD-Turbo · 4 GB laptop, no graphics card', ... }  ("4 GB laptop" was a memory cap on the 8 GB laptop, not a real 4 GB laptop)
+  { t: 'SD-Turbo · 4 GB RAM (simulated), no graphics card', d: '512 px · full-quality decoder', without: 80.7, with: 18.0 },
   { t: 'SD-Turbo · 8 GB laptop, no graphics card', d: '512 px · full-quality decoder', without: 70.9, with: 19.4 },
-  { t: 'SD-Turbo · 8 GB + GTX 1650', d: '512 px · full-quality decoder', without: 21.4, with: 8.7 },
-  { t: 'FLUX.1-schnell · 8 GB + GTX 1650', d: '512 px · 4 steps', without: 120.7, with: 110.7 },
-  { t: 'FLUX.1-schnell · 4 GB laptop, no graphics card', d: '512 px · 4 steps', without: null, why: 'did not run: out of memory', with: 308.9 },
+  // was: { t: 'SD-Turbo · 8 GB + GTX 1650', ... }
+  { t: 'SD-Turbo · 8 GB RAM + GTX 1650 (4 GB VRAM)', d: '512 px · full-quality decoder', without: 21.4, with: 8.7 },
+  // was: { t: 'FLUX.1-schnell · 8 GB + GTX 1650', ... }
+  { t: 'FLUX.1-schnell · 8 GB RAM + GTX 1650 (4 GB VRAM)', d: '512 px · 4 steps', without: 120.7, with: 110.7 },
+  // was: { t: 'FLUX.1-schnell · 4 GB laptop, no graphics card', ... }
+  { t: 'FLUX.1-schnell · 4 GB RAM (simulated), no graphics card', d: '512 px · 4 steps', without: null, why: 'did not run: out of memory', with: 308.9 },
 ]
 
 function Versus() {
   return (
     <div id="versus" className="versus-block">
         <h2>Without Rope, the same picture takes longer, or does not run.</h2>
-        <p className="sub">The same laptop, the same models, the same picture. "Without Rope" is stable-diffusion.cpp, a popular free program that runs these models on your own computer, with its default settings. Both are measured, not estimated.</p>
+        <p className="sub">The same laptop, the same models, the same picture. "Without Rope" is stable-diffusion.cpp, a popular free program that runs these models on your own computer, with its default settings. All times were measured on one 8 GB laptop, not estimated. The rows marked "4 GB RAM (simulated)" run on that laptop with its memory capped to act like a 4 GB laptop and the graphics card off. They are not a real 4 GB laptop. "VRAM" is the memory of the graphics card.</p>
+        {/* was: ...Both are measured, not estimated.</p>   (the 4 GB rows are simulated; said so above) */}
         <div className="slip slip-list versus">
           <p className="slip-head">ONE PICTURE · TIME FROM START TO FINISH</p>
           <ol className="vs-rows">
@@ -221,6 +226,7 @@ function Versus() {
             })}
           </ol>
         </div>
+        <p className="note">The "4 GB RAM (simulated)" FLUX time (5 min 9 s) was one run on a fast processor (Ryzen 5) with a warm disk cache. A real 4 GB laptop with a slower processor and disk will take longer: the table above plans about 22 minutes for an old Core i3 with 4 GB of RAM. With a 4 GB graphics card and 8 GB or more of RAM, expect about 2 minutes.</p>
         <p className="note">Rope is faster mainly because it plans each picture for the laptop: it keeps the model file on disk and reads only the part it needs, instead of copying the whole model into memory, and it chooses a decoder that fits. The pictures are the same: Rope's output matches the reference implementation (diffusers) to within 88 dB PSNR. Measurements: bench/diffusion/RESULTS.md and bench/rope/RESULTS.md in the source code.</p>
     </div>
   )

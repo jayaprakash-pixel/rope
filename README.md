@@ -45,7 +45,8 @@ Rope on a 2021 laptop, nothing sped up: the plan before the run, a picture formi
 </tr>
 </table>
 
-<sub>SDXL-Turbo: about 15 s per picture. FLUX.1-schnell (12 B parameters): about 115 s. All on a 2021 laptop: Ryzen 5 5600H, 8 GB RAM, GTX 1650 with 4 GB.</sub>
+<!-- was: <sub>SDXL-Turbo: about 15 s per picture. FLUX.1-schnell (12 B parameters): about 115 s. All on a 2021 laptop: Ryzen 5 5600H, 8 GB RAM, GTX 1650 with 4 GB.</sub>  ("4 GB" did not say VRAM) -->
+<sub>SDXL-Turbo: about 15 s per picture. FLUX.1-schnell Q4_K (12 B parameters, 512×512, 4 steps): about 115 s. All on a 2021 laptop: Ryzen 5 5600H, 8 GB RAM, GTX 1650 with 4 GB of video memory (VRAM), graphics card in use. Without a graphics card and with the memory capped to act like a 4 GB RAM laptop, the same FLUX picture took 5 min 9 s (a simulated laptop, one run).</sub>
 
 ## Why Rope
 
