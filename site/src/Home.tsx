@@ -80,6 +80,7 @@ function Film() {
       <div className="wrap">
         <h2>Watch one real run.</h2>
         <p className="sub">The plan before the run, a picture forming step by step, the plan for other laptops, and a big model file of your own. Nothing is sped up.</p>
+        <div className="film-row">
         <figure className="print print-wide">
           <span className="print-photo">
             <video controls playsInline preload="metadata" poster="/demo-poster.webp" width={1920} height={1080} aria-label="Rope film, 1 minute, with narration and captions">
@@ -89,6 +90,16 @@ function Film() {
           </span>
           <figcaption className="print-caption">Rope, recorded on the laptop it was built on · 1 min</figcaption>
         </figure>
+        {/* the short version, vertical, as a second print beside the film */}
+        <figure className="print print-tall">
+          <span className="print-photo">
+            <video controls playsInline preload="none" poster="/rope-ad-poster.webp" width={720} height={1280} aria-label="Rope, the short version, 1 minute 45 seconds, with narration and captions in the picture">
+              <source src="/rope-ad.mp4" type="video/mp4" />
+            </video>
+          </span>
+          <figcaption className="print-caption">The short version · 1 min 45 s</figcaption>
+        </figure>
+        </div>
       </div>
     </section>
   )
