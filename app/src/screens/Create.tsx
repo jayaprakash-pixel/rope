@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Download, Layers, Maximize2, Pause, Play, RotateCcw, Square, Wand2 } from 'lucide-react'
 import { api, fmtSeconds, type Addon, type Device, type JobEvent, type Model, type Quality } from '../api'
 import Field from '../components/Field'
+import Message, { Help } from '../components/Message'   // plain-language errors and word help (UX: feedback, clarity)
 
 const QUALITIES: [Quality, string][] = [['fast', 'Fast'], ['balanced', 'Balanced'], ['best', 'Best']]
 const STAGE: Record<string, string> = { text: 'Reading the prompt', denoise: 'Shaping the image', decode: 'Developing the pixels', upscale: 'Upscaling ×4' }
@@ -238,7 +239,8 @@ export default function CreateScreen({ device }: { device: Device | null }) {
           </div>
           <div className="field">
             <span className="label" id="model-label">Model</span>
-            {loadError && <div className="card error" role="alert">{loadError}</div>}
+            {/* was: {loadError && <div className="card error" role="alert">{loadError}</div>}   (a raw error told nobody what to do; UX pass) */}
+            {loadError && <Message raw={loadError} where="load the model list" />}
             {!models && !loadError && <p className="muted" role="status">Planning models for this laptop…</p>}
             <div className="models" role="radiogroup" aria-labelledby="model-label">
               {models?.map((m) => {
@@ -270,7 +272,8 @@ export default function CreateScreen({ device }: { device: Device | null }) {
                      onChange={(e) => setMinePath(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addMine() }} />
               <button className="btn" onClick={addMine} disabled={mineBusy || !minePath.trim()}>{mineBusy ? 'Checking…' : 'Add'}</button>
             </div>
-            {mineError && <div className="card error" role="alert">{mineError}</div>}
+            {/* was: {mineError && <div className="card error" role="alert">{mineError}</div>}   (UX pass) */}
+            {mineError && <Message raw={mineError} where="use this model file" />}
             {mine.length > 0 && (
               <div className="models" role="radiogroup" aria-labelledby="mine-label">
                 {mine.map((m) => (
@@ -307,7 +310,7 @@ export default function CreateScreen({ device }: { device: Device | null }) {
               <span className="label" id="addons-label"><Layers size={14} aria-hidden /> Add-ons</span>
               {loras.length > 0 && (
                 <div className="stack tight">
-                  <label className="row" htmlFor="lora">LoRA style
+                  <label className="row" htmlFor="lora">LoRA style<Help text="A LoRA is a small add-on file that gives the picture a style, for example a drawing style." />
                     <select id="lora" className="input" value={lora} onChange={(e) => setLora(e.target.value)}>
                       <option value="">None</option>
                       {loras.map((a) => { const why = loraWhy(a); return <option key={a.name} value={a.name} disabled={!!why}>{a.name.replace(/\.safetensors$/, '')}{why ? ` (${why})` : ''}</option> })}
@@ -338,11 +341,12 @@ export default function CreateScreen({ device }: { device: Device | null }) {
                   <div><div className="plan-time">~{fmtSeconds(chosen.estimate_s ?? 0)}</div><p className="muted">estimated, {chosen.on_gpu && device?.gpu ? `with the ${device.gpu.name}` : 'on the processor'}</p></div>
                   <dl className="kv">
                     <dt>Size</dt><dd>{chosen.size}×{chosen.size}</dd>
-                    {chosen.peak_gib !== undefined && (<><dt>Memory (peak)</dt><dd>{chosen.peak_gib.toFixed(2)} GiB</dd></>)}
+                    {chosen.peak_gib !== undefined && (<><dt>Memory (peak)<Help text="The most memory Rope needs at one moment. It must be less than the free memory on this laptop." /></dt><dd>{chosen.peak_gib.toFixed(2)} GiB</dd></>)}
                     {upscale && chosen.size && (<><dt>Output</dt><dd>{chosen.size * 4}×{chosen.size * 4} (upscaled)</dd></>)}
                     {upscale && chosen.upscale_s ? (<><dt>Upscale</dt><dd>+{fmtSeconds(chosen.upscale_s)}</dd></>) : null}
-                    <dt>Steps</dt><dd>{chosen.steps}</dd>
-                    <dt>Decoder</dt><dd>{chosen.decoder === 'taesd' ? 'tiny (fast)' : 'full VAE'}</dd>
+                    <dt>Steps<Help text="One step cleans a little more noise from the picture. More steps take longer and can look better." /></dt><dd>{chosen.steps}</dd>
+                    <dt>Decoder<Help text="The decoder turns the finished data into pixels. 'Tiny' is faster and uses less memory. 'Full' gives the best detail." /></dt><dd>{chosen.decoder === 'taesd' ? 'tiny (fast)' : 'full (best detail)'}</dd>
+                    {/* was: <dd>{chosen.decoder === 'taesd' ? 'tiny (fast)' : 'full VAE'}</dd>  ('VAE' is jargon; UX pass) */}
                   </dl>
                   {chosen.max_size && chosen.max_size > (chosen.size ?? 0) && (
                     <p className="hint">This laptop can go up to {chosen.max_size}×{chosen.max_size} (about {fmtSeconds(chosen.max_estimate_s ?? 0)} on the processor).</p>
@@ -353,8 +357,14 @@ export default function CreateScreen({ device }: { device: Device | null }) {
               ) : <p className="muted">Pick a model that fits this laptop.</p>}
             </motion.div>
           </AnimatePresence>
-          <button className="btn primary" onClick={generate} disabled={!canRun}><Wand2 size={18} aria-hidden />Generate</button>
-          {run.state === 'error' && <div className="card error" role="alert">{run.message}</div>}
+          <button className="btn primary" onClick={generate} disabled={!canRun} aria-describedby={canRun ? undefined : 'generate-why'}><Wand2 size={18} aria-hidden />Generate</button>
+          {/* was: {run.state === 'error' && <div className="card error" role="alert">{run.message}</div>}   (UX pass) */}
+          {run.state === 'error' && <Message raw={run.message} where="make this picture" />}
+          {!canRun && chosen?.runs && (
+            <p className="why" id="generate-why">
+              {!chosen?.runs ? 'Pick a model that fits this laptop.' : !chosen.on_disk ? 'This model is not downloaded yet. Pick one that is, or download it first.' : 'Write a prompt to turn this button on.'}
+            </p>
+          )}
         </aside>
       </div>
     </div>

@@ -1,0 +1,167 @@
+/* Rope app: the same look as the website (DESIGN.md). Instant prints and lab slips on a grey table.
+   This file is loaded AFTER styles.css and only overrides it. styles.css stays unchanged (fix by adding).
+   Paper objects keep dark ink in both themes; only text on the table switches to night ink. */
+@font-face { font-family: 'Bricolage Grotesque Variable'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Work Sans Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('/fonts/work-sans-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Caveat'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/caveat-latin-500-normal.woff2') format('woff2'); }
+
+/* ---- tokens: day (default) ---- */
+:root:root {
+  --table: #d9d4cb; --table-2: #cfc8bd; --paper: #fbfaf6; --paper-2: #f1eee6;
+  --ink: #1c1a17; --ink-2: #3f3a33; --ink-3: #5a544a; --line: rgba(28, 26, 23, 0.16);
+  --accent: #c94a22; --accent-hover: #ad3c18; --accent-soft: #e4572e; --on-accent: #fff;
+  --ok: #2c6e47; --warn: #8a4a12; --bad: #a32d1c;
+  --shadow: 0 1px 1px rgba(40, 30, 20, 0.12), 0 18px 34px -16px rgba(40, 30, 20, 0.5);
+  --display: 'Bricolage Grotesque Variable', 'Work Sans Variable', system-ui, sans-serif;
+  --hand: 'Caveat', 'Segoe Print', cursive;
+  --font: 'Work Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* old names used by styles.css, mapped to the paper palette */
+  --bg: var(--table); --surface: var(--paper); --surface-2: var(--paper-2); --border: var(--line);
+  --text: var(--ink); --text-muted: var(--ink-3);
+  --primary: var(--accent); --primary-strong: var(--accent); --on-primary: #fff;
+  --success: var(--ok); --warning: var(--warn); --danger: var(--bad); --ring: var(--accent); --glow: rgba(201, 74, 34, 0.22);
+  --r-sm: 8px; --r: 0px; --r-lg: 0px;
+  color-scheme: light;
+}
+/* ---- tokens: night (the same table with the lamp off) ---- */
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme='light']) {
+    --table: #1b1916; --table-2: #23201c; --ink: #ece7dd; --ink-2: #c9c2b6; --ink-3: #a59d90; --line: rgba(236, 231, 221, 0.16);
+    --accent-soft: #ee7a52; --ok: #7fc79b; --warn: #f0a35e; --bad: #f08a78;
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 22px 40px -18px rgba(0, 0, 0, 0.9);
+    --bg: var(--table); --text: var(--ink); --text-muted: var(--ink-3); --border: var(--line);
+    --success: var(--ok); --warning: var(--warn); --danger: var(--bad); color-scheme: dark;
+  }
+}
+:root:root[data-theme='dark'] {
+  --table: #1b1916; --table-2: #23201c; --ink: #ece7dd; --ink-2: #c9c2b6; --ink-3: #a59d90; --line: rgba(236, 231, 221, 0.16);
+  --accent-soft: #ee7a52; --ok: #7fc79b; --warn: #f0a35e; --bad: #f08a78;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 22px 40px -18px rgba(0, 0, 0, 0.9);
+  --bg: var(--table); --text: var(--ink); --text-muted: var(--ink-3); --border: var(--line);
+  --success: var(--ok); --warning: var(--warn); --danger: var(--bad); color-scheme: dark;
+}
+/* paper keeps its ink, whatever the theme */
+.card, .tile, .model[aria-checked='true'], .prompt, .input, .segmented, dialog.lightbox, .lightbox-body, .stage, .msg {
+  --ink: #1c1a17; --ink-2: #3f3a33; --ink-3: #5a544a; --line: rgba(28, 26, 23, 0.16); --table: #d9d4cb;
+  --text: #1c1a17; --text-muted: #5a544a; --border: rgba(28, 26, 23, 0.16);
+  --ok: #2c6e47; --warn: #8a4a12; --bad: #a32d1c; --success: #2c6e47; --warning: #8a4a12; --danger: #a32d1c;
+  --accent-soft: #e4572e; color: var(--ink);
+}
+
+/* ---- base ---- */
+body { font-family: var(--font); font-size: 17px; line-height: 1.6; caret-color: var(--accent); }
+::selection { background: var(--accent); color: #fff; }
+h1, h2, h3 { font-family: var(--display); color: var(--ink); text-wrap: balance; }
+h1 { font-size: clamp(34px, 4.4vw, 56px); font-weight: 780; letter-spacing: -0.03em; line-height: 1.02; }
+h2 { font-weight: 720; letter-spacing: -0.025em; }
+h3 { font-weight: 700; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.muted { color: var(--ink-2); }                                  /* accessibility: body-weight contrast, not faded */
+.label { font-size: 14px; font-weight: 650; letter-spacing: 0.04em; text-transform: none; color: var(--ink); }
+.hint { font-size: 14.5px; color: var(--ink-3); line-height: 1.55; }
+.notes { font-size: 14.5px; }
+.kv { font-size: 14.5px; }
+.hero > .label { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.hero p { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.5; color: var(--ink-2); }
+
+/* ---- top bar: sits on the table ---- */
+.topbar { background: var(--table); backdrop-filter: none; border-bottom: 1px solid var(--line); padding: 0 var(--s-5); min-height: 68px; }
+.brand { font-family: var(--display); font-weight: 780; font-size: 22px; letter-spacing: -0.03em; color: var(--ink); }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.nav a { color: var(--ink-2); font-size: 16px; border-radius: 8px; }
+.nav a:hover { color: var(--ink); background: transparent; text-decoration: underline; text-decoration-color: var(--accent-soft); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nav a[aria-current='page'] { color: var(--ink); background: transparent; font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.chip { background: transparent; border-color: var(--line); color: var(--ink-2); font-size: 14px; border-radius: 8px; }
+.icon-btn { background: transparent; color: var(--ink); border-radius: 8px; }
+.icon-btn:hover { background: transparent; border-color: var(--ink); }
+.lightbox-body .icon-btn { color: var(--ink); }
+
+/* ---- paper objects: square, one shared shadow, no border ---- */
+.card { border: 0; border-radius: 0; box-shadow: var(--shadow); background: var(--paper); }
+.card.error, .msg { border: 0; border-left: 5px solid var(--bad); }
+.stat-value { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.stat-sub { font-size: 14.5px; color: var(--ink-3); }
+
+/* ---- buttons: outline by default; the one orange button is the action to take ---- */
+.btn { border: 1.5px solid var(--ink); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 650; font-size: 17px; }
+.btn:hover:not(:disabled) { background: var(--ink); color: var(--table); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 18px; box-shadow: 0 10px 22px -12px rgba(150, 50, 15, 0.8); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; transform: translateY(-1px); }
+.btn:disabled { opacity: 1; color: var(--ink-3); border-style: dashed; border-color: var(--ink-3); background: transparent; box-shadow: none; }   /* not faded away: still readable */
+.btn.primary:disabled { background: transparent; color: var(--ink-3); border: 1.5px dashed var(--ink-3); }
+.btn.ghost { border-color: transparent; text-decoration: underline; text-decoration-color: var(--accent-soft); text-decoration-thickness: 2px; }
+
+/* ---- form controls: paper ---- */
+.prompt, .input { border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); font-size: 17px; }
+.prompt:focus, .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201, 74, 34, 0.3); outline: none; }
+.segmented { border-radius: 10px; background: var(--paper-2); border: 1.5px solid var(--line); }
+.segmented button { border-radius: 7px; color: var(--ink-2); font-weight: 600; min-height: 40px; }
+.segmented button:hover { color: var(--ink); }
+.segmented button[aria-checked='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 1px rgba(40, 30, 20, 0.25), 0 0 0 1.5px var(--ink); }
+
+/* ---- model list: laptop-profile style (picked up from the table) ---- */
+.model { border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); }
+.model:hover:not(:disabled) { background: var(--paper-2); }
+.model[aria-checked='true'] { background: var(--paper); border-color: var(--ink); box-shadow: var(--shadow); }
+.model:disabled { color: var(--ink-3); border-style: dashed; }
+.model .hint { color: var(--ink-3); }
+.radio { border-color: var(--ink-3); }
+.model[aria-checked='true'] .radio { border-color: var(--accent); }
+.model[aria-checked='true'] .radio::after { background: var(--accent); }
+/* an unpicked model row lies on the table and reads in table ink; the picked one is paper with dark ink (scope above) */
+.model { color: var(--ink); }
+
+/* ---- badges: always a word or number AND a sign, never colour alone ---- */
+.badge { border: 1px solid currentColor; border-radius: 5px; background: transparent; height: 28px; font-size: 14px; }
+.badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.no { color: var(--bad); }
+.badge.ok::before { content: '\2713'; } .badge.warn::before { content: '\25F7'; } .badge.no::before { content: '\2715'; }
+.badge.ok::before, .badge.warn::before, .badge.no::before { font-weight: 700; }
+
+/* ---- the plan: a lab slip (measured data on paper, torn edge, one orange number) ---- */
+.plan { position: sticky; top: 88px; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; padding: 26px 28px 24px; margin-bottom: 8px; }
+.plan > .label { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.plan::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px;
+  background: linear-gradient(-45deg, transparent 5px, var(--paper) 0) 0 0 / 10px 8px, linear-gradient(45deg, transparent 5px, var(--paper) 0) 0 0 / 10px 8px; }
+.plan-time { color: var(--accent); font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.plan .muted { color: var(--ink-2); font-family: var(--font); font-size: 15px; }
+.plan .hint, .plan .notes { font-family: var(--font); }
+.kv { border-top: 1.5px dashed var(--line); padding-top: 12px; }
+.kv dd { font-variant-numeric: tabular-nums; }
+.plan .btn.primary { font-family: var(--font); justify-content: center; margin-top: 4px; }
+
+/* ---- generating: the stage is an instant print; the bar is plain ---- */
+.stage { border: 11px solid var(--paper); border-bottom-width: 11px; border-radius: 0; box-shadow: var(--shadow); background: #3a3129; }
+.bar { height: 10px; border-radius: 0; background: var(--paper-2); border: 1px solid var(--line); }
+.bar > span { background: var(--accent); }
+.progress-row strong { font-family: var(--display); font-size: 19px; font-weight: 700; color: var(--ink); }
+.progress-row .muted, .progress-row .mono { color: var(--ink-2); }
+.progress-wrap .badge.ok { --ok: #2c6e47; color: var(--ok); background: var(--paper); box-shadow: var(--shadow); border-color: transparent; }
+
+/* ---- gallery: each tile is an instant print captioned with the real model and time ---- */
+.tile { border: 0; border-radius: 0; padding: 11px 11px 0; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.tile:hover { transform: translateY(-6px); }
+.tile img { background: #3a3129; }
+.tile .meta { padding: 12px 4px 14px; }
+.tile .clamp { font-size: 14.5px; color: var(--ink-3); font-style: italic; order: 2; }
+.tile .meta .hint { order: 1; font-family: var(--hand); font-size: 24px; line-height: 1.1; color: #2b2722; }
+.tile .meta { display: flex; flex-direction: column; }
+dialog.lightbox { border: 0; border-radius: 0; background: var(--paper); box-shadow: var(--shadow); }
+dialog.lightbox::backdrop { background: rgba(20, 16, 12, 0.72); backdrop-filter: none; }
+.lightbox-body img { border-radius: 0; }
+
+/* ---- feedback: what happened, what to do, how to get help ---- */
+.msg { background: var(--paper); box-shadow: var(--shadow); padding: var(--s-4) var(--s-5); display: grid; gap: var(--s-2); }
+.msg h3 { font-size: 19px; }
+.msg p { font-size: 16px; color: var(--ink-2); }
+.msg ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 16px; display: grid; gap: 2px; }
+.msg details { font-size: 14.5px; color: var(--ink-3); }
+.msg summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.msg code { display: block; margin-top: 6px; padding: 8px 10px; background: var(--paper-2); font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.msg .row a { font-weight: 600; color: var(--ink); text-decoration-color: var(--accent-soft); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.msg .row a:hover { color: var(--accent); }
+.why { color: var(--ink-2); font-size: 15px; }                   /* why a button is off */
+.help { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/1 var(--font); color: var(--ink-3); cursor: help; vertical-align: 1px; }
+.addons .label { font-size: 14px; }
+
+@media (max-width: 900px) { .plan { position: static; } .topbar { flex-wrap: wrap; padding: var(--s-2) var(--s-4); } }
+@media (prefers-reduced-motion: reduce) { .tile:hover, .btn.primary:hover:not(:disabled) { transform: none; } }

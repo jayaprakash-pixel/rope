@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { api, fmtSeconds, type GalleryItem } from '../api'
+import Message from '../components/Message'
 
 export default function GalleryScreen() {
   const [items, setItems] = useState<GalleryItem[] | null>(null)
@@ -12,7 +13,8 @@ export default function GalleryScreen() {
   useEffect(() => { api.gallery().then(setItems, (e) => setError(String(e.message ?? e))) }, [])
   useEffect(() => { if (open) dlg.current?.showModal(); else dlg.current?.close() }, [open])
 
-  if (error) return <div className="card error" role="alert">{error}</div>
+  // was: if (error) return <div className="card error" role="alert">{error}</div>   (UX pass)
+  if (error) return <Message raw={error} where="load the gallery" />
   if (!items) return <p className="muted" role="status">Loading the gallery…</p>
   return (
     <div className="stack">

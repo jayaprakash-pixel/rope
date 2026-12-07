@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
 import './styles.css'
+import './theme-paper.css'   // the website's paper look, layered over styles.css (DESIGN.md)
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(
